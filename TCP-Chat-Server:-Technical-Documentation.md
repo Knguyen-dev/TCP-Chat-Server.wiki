@@ -186,5 +186,44 @@ If a simulated client sends Broadcast B whilst the system is still waiting on th
 ## Microbenchmarks vs Real-World Networks
 Our Google Benchmarks strictly measure user-space memory manipulation times, and therefore don’t consider the time taken to transmit data across a network. Our microbenchmark measured around ~11.8 ms to do a world broadcast copy operation for $N=100,000$ connections. When measuring latency via our E2E load tester, a 262-byte packet broadcasted to N=100,000 active loop-back sockets completed within ~89 ms. This time represents the time spent traversing through the Linux kernel’s network stack. On a true physical network interface card (NIC), across distributed machines, with transmission delays and other factors, the world broadcast latency could easily reach an estimated 200-300ms.
 
+# Contributions
+All contributions are welcome. To maintain repository hygiene, a deterministic commit history, and code quality, please adhere to the following protocol:
+* **Issue Alignment:** Before writing code, locate an open issue or open a new one to discuss your intended implementation. Unsolicited Pull Requests targeting undocumented modifications may be deferred.
+* **Workflow:** Fork the repository (direct branch creation within the main repository is restricted to core maintainers).
+> * Implement your modifications within a well-named feature branch on your fork.
+> * Submit a Pull Request (PR) targeting the `main` branch of the upstream repository.
+* **Validation Gates:** Even if local compilation succeeds, all Pull Requests must successfully pass our automated CI/CD pipeline verification suites (covering compilation verification, static analysis, unit/integration testing, and containerization staging).
+* **Merge Protocol (Strict Squash Policy):** To preserve a clean, linear project history, all approved Pull Requests must be Squashed and Merged. This condenses intermediate, iterative commits into a single, cohesive, atomic commit on the `main` branch.
+* **Archival:** Closed and merged Pull Requests will remain archived within the repository for future technical reference, debugging regression runs, and architectural lineage tracking.
 
+# Acknowledgements and The Future
+This section is to acknowledge the various resources and people that made this project possible. And also it’s a reflection on my own thoughts and goals. This is the end of the technical talk and actual documentation needed for you to get started on this project.
+
+## Technical & Academic Credits
+
+### Literature and Core Theory
+- **Computer Systems: A Programmer’s Perspective (CS:APP) by Bryant and O’Hallaron** – The primary catalyst for my interest in computer architecture and low level software.
+- **Computer Networking: A Top Down Approach (8th Ed.) By Kurose and Ross** – Really helped me make my understanding of HTTP, TCP, and UDP more concrete.
+- **LearnCPP.com by Alex Pomeranz** – An invaluable resource and reference that helped me relearn C++ within 2-3 months. Honestly, amazing otherwise I would have had to read another giant book.
+- **Build Your Own Redis by James Smith** – The first resource I read before anything, and at the time I was vastly unprepared. Over time, I began seeing more of the ideas presented in this book in places like CS:APP, async-await, operating systems, etc. The architectural inspiration behind the single-threaded, non-blocking event loop was from this book. Whilst the general skeleton of the loop and concepts were gained from this book, the entire application layer, protocol, etc. were all made by me.
+
+### Optimization Principles
+- **Scott Meyers (Cpu Caches and Why You Should Care)** – Helped me review CPU caches, cache lines, false sharing, AoS vs SoA, and started my descent down into optimizations.
+- **Mike Acton (Data-Oriented Design)** – Very good for learning data-oriented design and low level practices. 
+- **Chandler Carruth (CppCon 2015)** – Introduced me to how to microbenchmark and use Google Benchmark. Also his talk on algorithmic efficiency was good too.
+
+### Institutional Mentorship
+- **Dr. Martin Swany, Indiana University Bloomington** – Taught me distributed systems and allowed me to make this as a course project. He was also good at teaching distributed systems, TCP/IP model, etc.
+- **Jeremy Musser, Indiana University Bloomington** – My instructor for Computer Architecture and Operating Systems. I got really good at both of those within these past 9-10 months, and also he inspired me to dive into CS:APP.
+
+## Retrospective and Future Horizons
+Throughout 2025 and into 2026, my focus shifted away from the high level abstractions of traditional web development. I became more interested in the constraints of High-Performance Computing (HPC), Quantitative Finance infrastructure, distributed systems, and low latency systems programming. I was even interested in embedded systems and hardware at some point, though that was a little before Fall 2025.
+
+Driven by competitive peers, mentors, and an interest with mission-critical, zero failure software engineered at institutions like NASA, SpaceX, National Labs, and hardware firms, this project was made to test my limits. Computer Science is awesome, but humbling. There are so many impressive people out there: IMO gold medalists, prodigies who’ve been at it since middle or high school, people working at prestigious companies, and students from top schools. It’s incredibly easy to feel mediocre. 
+
+That’s one of the reasons I created this project, and why I changed, as I want to prove to myself and to others that I can stand with the best to the best. That I can create something impressive in my field. The TCP messaging server represents a beginning, not an end. Moving forward, my goals involve:
+- **Advanced Systems:** Future projects will be more complex, focusing on topics like concurrency, computer architecture, OS, and distributed systems. Of course, you’ll still see me doing web development, but any personal projects will need to have a good level of complexity or learning something new.
+- **Open Source and Public Involvement:** Soon I will start trying to do open source contributions, and join civic tech organizations or fellowships to apply by skills to real world organizations. I may also join hackathons as well. I want to meet new people, experience new things, and contribute my skills to a greater good.
+
+Well that’s the plan at least. I refine my skills so that I can contribute to more complex and important projects. Building software that can solve meaningful problems, and hopefully even a century from now, I can tell myself that I made a difference.
 
