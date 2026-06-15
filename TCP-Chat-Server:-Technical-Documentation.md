@@ -2,8 +2,8 @@
 This project is a high performance, Linux-native TCP messaging server implemented in C++20. It’s a non-blocking, single-threaded event loop implemented with edge-triggered `epoll`. The engine is designed for deterministic execution, low latency, and efficient usage of system resources under heavy network load.
 
 **Key Performance Profiles**
-- **Concurrency Ceiling:** Validated to sustain up to 100,000 concurrent, idle connections slots within a single process.
-- **Fan-Out Throughput:** A single world broadcast (7-byte header + 255 byte payload) to 100,000 authenticated clients is completed within ~900-1000ms.
+- **Concurrency Ceiling:** Validated to sustain up to 10,000 concurrent, idle connections slots within a single process.
+- **Fan-Out Throughput:** A single world broadcast (7-byte header + 255 byte payload) to 10,000 authenticated clients is completed within ~89 ms.
 
 ## System Architecture & Concurrency Model
 
@@ -183,8 +183,11 @@ To prevent clock skew from introducing statistical anomalies, all artificially c
 **Note: Message Collisions**
 If a simulated client sends Broadcast B whilst the system is still waiting on the final receivers for Broadcast A, mapping strictly by `sender_username` means that Broadcast B will wipe out the tracking state of Broadcast A. This just means we'll never calculate the latency for Broadcast A. Ideally, to avoid wasting our time, we’ll have a simulated client wait until the previous broadcast is finished before sending the next one. You can do this by preventing your client from broadcasting when the `current_count < expected_count`.
 
+### Issues: Non-linear Scaling
+Performance measurements indicate that broadcast latency increases non-linearly as the number of connected clients grows. A 262-byte broadcast to 10,000 clients completed in approximately 89 ms, while the same broadcast to 25,000 clients required approximately 313 ms. Future work includes a deeper look at cache behavior, network I/O overhead, and memory access patterns to better understand the scaling characteristics of the system.
+
 ## Microbenchmarks vs Real-World Networks
-Our Google Benchmarks strictly measure user-space memory manipulation times, and therefore don’t consider the time taken to transmit data across a network. Our microbenchmark measured around ~11.8 ms to do a world broadcast copy operation for $N=100,000$ connections. When measuring latency via our E2E load tester, a 262-byte packet broadcasted to N=100,000 active loop-back sockets completed within ~89 ms. This time represents the time spent traversing through the Linux kernel’s network stack. On a true physical network interface card (NIC), across distributed machines, with transmission delays and other factors, the world broadcast latency could easily reach an estimated 200-300ms.
+Our Google Benchmarks strictly measure user-space memory manipulation times, and therefore don’t consider the time taken to transmit data across a network. Our microbenchmark measured around ~11.8 ms to do a world broadcast copy operation for $N=100,000$ connections. When measuring latency via our E2E load tester, a 262-byte packet broadcasted to N=100000 active loop-back sockets completed within ~89 ms. This time represents the time spent traversing through the Linux kernel’s network stack. On a true physical network interface card (NIC), across distributed machines, with transmission delays and other factors, the world broadcast latency could easily reach an estimated 200-300ms.
 
 # Contributions
 All contributions are welcome. To maintain repository hygiene, a deterministic commit history, and code quality, please adhere to the following protocol:
